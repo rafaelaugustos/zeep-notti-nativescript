@@ -89,7 +89,7 @@ const taps = Notti.addEventListener('notificationClicked', handleTap);
 
 async function handleLaunchTap() {
   const tap = await Notti.getInitialNotificationClick();
-  if (tap) handleTap(tap);
+  if (tap) await handleTap(tap);
 }
 
 void handleLaunchTap().catch(console.error);
@@ -149,6 +149,8 @@ pnpm exec ns run android
 pnpm exec ns run ios
 ```
 
+At launch the demo initializes Notti, attaches the listeners and reads the initial tap. Tap an individual action to try it, or **Run all actions** to exercise the entire API, including login, logout, contact updates and the permission request. Results appear in the console.
+
 The example configuration has empty keys for exercising the bridge. Fill in your development credentials and platform configuration to test delivery from Notti.
 
 **Optional Mavis inbox.** The example Vue screen maps foreground notifications to `MNotificationCenter`. Give each message a stable `inboxId` in its custom data so a duplicate preserves the original item's read state. The example keeps the inbox in memory while the screen is mounted and removes its listener on disposal. [Example screen](examples/mavis/NotificationInbox.vue) · [Mavis push guide](https://mavis-ui.getcortexlabs.com/guide/push-notifications)
@@ -169,7 +171,7 @@ The package check installs the tarball into a clean TypeScript consumer and veri
 bash scripts/smoke-android.sh demo/platforms/android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The smoke test launches the app, reads the initial tap, removes the listeners and registers them again. Use Conventional Commits when contributing. [Development and testing notes](.specs/codebase/TESTING.md)
+The smoke test uses ADB and Python 3 to launch the app, tap **Run all actions** and check the initial tap and listener lifecycle. Use Conventional Commits when contributing. [Development and testing notes](.specs/codebase/TESTING.md)
 
 ## License
 

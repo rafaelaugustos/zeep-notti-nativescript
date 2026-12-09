@@ -10,12 +10,21 @@ let subscriptions: EventSubscription[] = []
 
 export function addListeners() {
   if (subscriptions.length > 0) return
-  subscriptions = [
-    Notti.addEventListener('notificationClicked', (p) => log(`notificationClicked ${describe(p)}`)),
-    Notti.addEventListener('notificationReceived', (p) => log(`notificationReceived ${describe(p)}`)),
-    Notti.addEventListener('deviceIdChanged', () => log('deviceIdChanged')),
-    Notti.InAppMessages.addClickListener((click) => log(`inAppClick action: ${click.action?.type ?? 'null'}`)),
-  ]
+  try {
+    subscriptions.push(
+      Notti.addEventListener('notificationClicked', (p) => log(`notificationClicked ${describe(p)}`))
+    )
+    subscriptions.push(
+      Notti.addEventListener('notificationReceived', (p) => log(`notificationReceived ${describe(p)}`))
+    )
+    subscriptions.push(Notti.addEventListener('deviceIdChanged', () => log('deviceIdChanged')))
+    subscriptions.push(
+      Notti.InAppMessages.addClickListener((click) => log(`inAppClick action: ${click.action?.type ?? 'null'}`))
+    )
+  } catch (error) {
+    removeListeners()
+    throw error
+  }
   log(`listeners added (${subscriptions.length})`)
 }
 

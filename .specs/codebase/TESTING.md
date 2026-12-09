@@ -7,14 +7,15 @@
 | Code layer | Location | Required test | Runner | Parallel-Safe |
 | --- | --- | --- | --- | --- |
 | Facade (pure TS) | `src/notti.ts` | unit | Vitest (Node) | Yes |
-| Demo startup | `demo/app/notti-events.ts` | buffered and live taps during startup | Vitest (Node) | Yes |
+| Demo startup | `demo/app/notti-events.ts` | buffered and live taps, cleanup after partial registration | Vitest (Node) | Yes |
+| Demo actions | `demo/app/home/home-view-model.ts` | idle on launch, one smoke run per tap while idle | Vitest (Node) | Yes |
 | Platform adapters | `src/native/native.{ios,android}.ts` | unit, native globals stubbed | Vitest (Node) | Yes |
 | Version literal | `src/version.ts` | unit (drift vs package.json) | Vitest | Yes |
 | Repo scripts | `scripts/*.js` | unit (fixtures) | Vitest | Yes |
 | Packed plugin | platform JS, native assets, source maps and public types | install the archive in an isolated consumer | `pnpm test:package` | Yes |
 | Swift shim | `platforms/ios/src/*.swift` | build (demo iOS) | `ns build ios` | No (one Xcode build at a time) |
 | Native manifests | `platforms/ios/Podfile`, `platforms/android/include.gradle` | build (demo) + drift script | `ns build`, `check-native-versions` | No |
-| Android bridge | demo startup, SDK calls, listener registration and removal | launch the debug APK with the example config | `scripts/smoke-android.sh` on an emulator | No |
+| Android bridge | demo startup, SDK calls, listener registration and removal | launch the example-config APK and tap Run all actions | `scripts/smoke-android.sh` on an emulator (Python 3 and ADB) | No |
 | System push and In-App delivery | push receipt, launch tap, In-App action | device checklist (later features) | manual, `docs/DEVICE_CHECKLIST.md` | No |
 
 ## Gate Check Commands

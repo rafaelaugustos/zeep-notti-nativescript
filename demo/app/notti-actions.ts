@@ -4,7 +4,7 @@ import { addListeners, removeListeners } from './notti-events'
 
 const log = (message: string) => console.log(`[notti-demo] ${message}`)
 
-/** One entry per public method, used by the buttons and by the launch smoke run. */
+/** One entry per public method, shared by the individual buttons and the smoke test. */
 export const actions: { label: string; run: () => void | Promise<void> }[] = [
   { label: 'login', run: () => Notti.login('demo-user') },
   { label: 'logout', run: () => Notti.logout() },
@@ -39,8 +39,9 @@ export async function runAction(action: (typeof actions)[number]) {
   }
 }
 
-/** Launch smoke run: proves every method reaches the native SDK without a JS error. */
+/** Exercises every demo action when the user taps Run all actions. */
 export async function runAll() {
+  log('smoke run started')
   let failures = 0
   for (const action of actions) {
     if (!(await runAction(action))) failures++

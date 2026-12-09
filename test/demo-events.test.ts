@@ -47,3 +47,38 @@ it('handles both the buffered launch tap and a tap arriving during the initial r
     '[notti-demo] getInitialNotificationClick -> { title: null, data keys: [launch] }'
   );
 });
+
+it.each(['notificationReceived', 'inAppClick'])(
+  'cleans up earlier listeners when %s fails and delivers a tap once after retry',
+  async (failedEvent) => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const failure = new Error('registration failed');
+    const active = new Map<(p: DeliveredNotificationPayload) => void, string>();
+    let fail = true;
+    function register(event: string, listener: (p: DeliveredNotificationPayload) => void) {
+      if (fail && event === failedEvent) throw failure;
+      active.set(listener, event);
+      return { remove: () => active.delete(listener) };
+    }
+    sdk.addEventListener.mockImplementation(register);
+    vi.spyOn(sdk.InAppMessages, 'addClickListener').mockImplementation(() =>
+      register('inAppClick', () => {})
+    );
+    sdk.getInitialNotificationClick.mockResolvedValue(null);
+
+    await expect(startEvents()).rejects.toBe(failure);
+    expect(active.size).toBe(0);
+
+    fail = false;
+    await startEvents();
+    expect(active.size).toBe(4);
+    for (const [listener, event] of active) {
+      if (event === 'notificationClicked') listener({ title: null, body: null, data: {} });
+    }
+    expect(
+      log.mock.calls.filter(([message]) => message.includes('notificationClicked'))
+    ).toHaveLength(1);
+    removeListeners();
+    expect(active.size).toBe(0);
+  }
+);
