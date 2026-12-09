@@ -32,15 +32,18 @@ export async function runAction(action: (typeof actions)[number]) {
   try {
     await action.run()
     log(`${action.label} ok`)
+    return true
   } catch (e) {
     console.error(`[notti-demo] ${action.label} threw`, e)
+    return false
   }
 }
 
 /** Launch smoke run: proves every method reaches the native SDK without a JS error. */
 export async function runAll() {
+  let failures = 0
   for (const action of actions) {
-    await runAction(action)
+    if (!(await runAction(action))) failures++
   }
-  log('smoke run done')
+  log(failures ? `smoke run failed (${failures} actions)` : 'smoke run done')
 }
